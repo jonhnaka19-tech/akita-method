@@ -1,0 +1,74 @@
+{
+  "_comment": "Akita Method v2.0 — hook configuration template. The installer will MERGE these hooks into ~/.claude/settings.json without overwriting existing hooks. If a hook on the same event already exists, Akita will be CHAINED after.",
+  "_version": "2.0.0",
+  "_source": "https://github.com/<repo>/akita-method-v2",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "_akita": "T1+T2 enforcement on git commit",
+        "matcher": "Bash",
+        "command_pattern": "^git\\s+commit",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-precommit-gate.sh",
+        "timeout_ms": 120000,
+        "block_on_failure": true
+      },
+      {
+        "_akita": "T7 nivel 2 — CI configurado, branch protection",
+        "matcher": "Bash",
+        "command_pattern": "^git\\s+push",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-prepush-gate.sh",
+        "timeout_ms": 30000,
+        "block_on_failure": true
+      },
+      {
+        "_akita": "T7 nivel 3 + S5 — pre-deploy gate",
+        "matcher": "Bash",
+        "command_pattern": "(deploy|kubectl\\s+apply|terraform\\s+apply|docker\\s+push|sls\\s+deploy|netlify\\s+deploy|vercel\\s+--prod|fly\\s+deploy|railway\\s+up)",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-predeploy-gate.sh",
+        "timeout_ms": 180000,
+        "block_on_failure": true
+      }
+    ],
+    "PostToolUse": [
+      {
+        "_akita": "T2 watch — alerta arquivo de prod modificado sem teste",
+        "matcher": "Edit|Write|MultiEdit",
+        "path_pattern": "(src|lib|app|internal|pkg)/.*\\.(js|jsx|ts|tsx|py|rb|go|java|cs|rs|kt|swift)$",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-coverage-watch.sh",
+        "timeout_ms": 10000,
+        "block_on_failure": false
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "_akita": "T3 — bug fix protocol reminder",
+        "keyword_pattern": "(?i)(fix|conserta|consertar|bug|erro em produ\\u00e7\\u00e3o|bugfix|hotfix|patch|incidente|incident|broken|quebrou|n\\u00e3o est\\u00e1 funcionando)",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-bug-protocol.sh",
+        "timeout_ms": 5000,
+        "block_on_failure": false
+      },
+      {
+        "_akita": "T7+S5 — pre-deploy checklist",
+        "keyword_pattern": "(?i)(deploy|sobe pra prod|sobe para prod|publica|publicar|release|lan\\u00e7ar pra prod)",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-predeploy-checklist.sh",
+        "timeout_ms": 5000,
+        "block_on_failure": false
+      }
+    ],
+    "SessionStart": [
+      {
+        "_akita": "T6+T7+SU6 — quick doctor check",
+        "hook": "${HOME}/.claude/akita-method/hooks/akita-doctor-quick.sh",
+        "timeout_ms": 10000,
+        "block_on_failure": false
+      }
+    ]
+  },
+  "_override_mechanism": {
+    "_description": "Each hook respects environment variables for emergency override. NOT recommended for daily use.",
+    "AKITA_SKIP_PRECOMMIT": "Skip precommit gate (T1+T2)",
+    "AKITA_SKIP_PREPUSH": "Skip prepush gate (T7 N2)",
+    "AKITA_SKIP_PREDEPLOY": "Skip predeploy gate (T7 N3) — requires 'incident-id:reason' format",
+    "_log_location": "${HOME}/.claude/akita-method/logs/"
+  }
+}

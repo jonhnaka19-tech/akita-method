@@ -1,0 +1,31 @@
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Editor
+.vscode/
+.idea/
+*.code-workspace
+
+# Logs (do próprio Akita)
+*.log
+logs/
+
+# Backups (do installer)
+.akita-backups/
+
+# Per-project outputs (instalados em projetos consumidores, não no repo do método)
+# Esses paths existem em projetos que INSTALAM o akita-method, não aqui
+# Mas adicionando por segurança caso alguém clone dentro de um projeto:
+.claude/akita/audits/
+.claude/akita/inventory/
+.claude/akita/ideias/
+.claude/akita/debt-ledger.md
+.claude/akita/CONFIG.yaml
+
+# Temporários
+*.tmp
+*.bak
+*.orig

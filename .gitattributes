@@ -1,0 +1,17 @@
+# Force LF line endings for shell scripts (must be LF on Linux/Mac)
+*.sh text eol=lf
+
+# Markdown and source files normalize line endings
+*.md text
+*.json text
+*.yaml text
+*.yml text
+*.txt text
+
+# PowerShell scripts use CRLF (Windows native)
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
